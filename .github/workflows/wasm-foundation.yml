@@ -36,3 +36,24 @@ jobs:
       - name: Compile browser foundation crates
         working-directory: horizon
         run: cargo check --locked --target wasm32-unknown-unknown -p horizon-core -p horizon-assets
+
+  wasm-client-audit:
+    name: Attempt the actual Horizon game client for WebAssembly
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Horizon source
+        uses: actions/checkout@v4
+        with:
+          repository: nezbut/horizon-atlas
+          path: horizon
+          fetch-depth: 1
+
+      - name: Install Rust and browser target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Check the real game client dependency graph
+        working-directory: horizon
+        run: cargo check --locked --no-default-features --target wasm32-unknown-unknown -p horizon-client
