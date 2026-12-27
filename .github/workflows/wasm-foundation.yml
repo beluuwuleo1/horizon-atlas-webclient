@@ -56,4 +56,4 @@ jobs:
 
       - name: Check the real game client dependency graph
         working-directory: horizon
-        run: cargo check --locked --no-default-features --target wasm32-unknown-unknown -p horizon-client
+        run: cargo check --locked --no-default-features --features system-allocator --target wasm32-unknown-unknown -p horizon-client
