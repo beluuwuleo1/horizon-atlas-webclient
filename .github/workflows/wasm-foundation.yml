@@ -1,0 +1,46 @@
+name: Browser WASM foundation probe
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 18 * * 0"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/wasm-foundation.yml"
+      - "docs/WEB_PORT_ROADMAP.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wasm-foundation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wasm-foundation:
+    name: Check upstream foundation crates for wasm32
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout web client
+        uses: actions/checkout@v4
+
+      - name: Install Rust and browser target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Checkout Horizon source
+        uses: actions/checkout@v4
+        with:
+          repository: nezbut/horizon-atlas
+          path: upstream-horizon
+          fetch-depth: 1
+
+      - name: Show source revision
+        working-directory: upstream-horizon
+        run: git log -1 --format="Horizon source: %H (%s)"
+
+      - name: Compile browser foundation crates
+        working-directory: upstream-horizon
+        run: cargo check --locked --target wasm32-unknown-unknown -p horizon-core -p horizon-assets
